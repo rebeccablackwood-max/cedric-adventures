@@ -8,21 +8,9 @@
 :root{--blue:#33A5E9;--navy:#16324F;--green:#397b50;--pale:#eaf6fc;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--white);color:var(--navy);font:16px/1.5 Arial,sans-serif}main{max-width:1100px;margin:auto;padding:12px}h1{font:700 clamp(24px,4vw,36px)/1.2 Georgia,serif;color:var(--blue);margin:0 0 6px}header{text-align:center}header p{margin:5px 0 12px}.status{background:var(--pale);border-radius:10px;padding:10px 14px;margin:12px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.status strong{font-size:18px}.progress{height:6px;background:#d5e5ec;border-radius:8px;overflow:hidden;margin:0 0 12px}.progress span{display:block;background:var(--green);height:100%;width:0;transition:width .3s}#map{height:clamp(300px,54vh,470px);border:1px solid #c9dbe5;border-radius:12px;background:#eef3f5}.pin{display:flex;align-items:center;justify-content:center;border:2px solid white;border-radius:50%;color:white;background:var(--green);font-weight:bold;font-size:14px;box-shadow:0 2px 5px #0005}.pin.school{background:var(--navy)}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:10px 0}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--green);margin-right:5px}.dot.school{background:var(--navy)}button{background:var(--navy);color:white;border:0;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}details{margin:12px 0}summary{cursor:pointer;font-weight:bold}ol{padding-left:25px}li{margin:5px 0}.note{font-size:13px;color:#435a70}.leaflet-popup-content{font-size:14px}.leaflet-popup-content strong{color:var(--navy)}.error{padding:15px} @media(max-width:480px){main{padding:8px}.status{font-size:14px}}
 
-/* Campaign page sections */
-main{padding:20px 16px 28px}h2{font:700 clamp(23px,3.5vw,30px)/1.25 Georgia,serif;color:#1582bc;margin:0 0 12px}h1{color:#1582bc}.play{text-align:center;margin-bottom:26px}.tagline{font:italic 21px/1.4 Georgia,serif}.dates{font-weight:bold;color:var(--navy)}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0;margin:20px 0;list-style:none;text-align:left}.steps li{margin:0;padding:16px;background:var(--pale);border-radius:10px}.step-number{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:50%;background:var(--navy);color:white;margin-right:6px}.steps p{margin:9px 0 0}.cta{display:inline-block;background:#0076ae;border:2px solid #0076ae;color:white;text-decoration:none;font-weight:bold;padding:11px 20px;border-radius:9px}.cta.secondary{background:white;color:var(--navy);border-color:var(--navy)}.cta:hover{text-decoration:underline}.cta:focus-visible{outline:3px solid var(--navy);outline-offset:3px}.map-section{border-top:1px solid #b9dceb;padding-top:22px}.map-section header{text-align:left}.community{text-align:center;background:var(--pale);border-radius:12px;padding:24px 16px;margin:26px 0}.community h2{color:var(--navy);font-style:italic;margin-bottom:6px}.community p{margin:0;font:italic 20px/1.4 Georgia,serif}.admissions{text-align:center;max-width:850px;margin:auto}.admissions .lead{font-size:19px;font-weight:bold}.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:20px 0}.admissions .motto{font:bold italic 23px Georgia,serif;color:var(--navy)}#map{height:430px}@media(max-width:640px){.steps{grid-template-columns:1fr;gap:8px}.steps li{padding:12px}.steps p{margin:5px 0 0}#map{height:350px}main{padding:14px 10px 22px}}
+.map-section header{text-align:left}.map-section h2{font:700 clamp(23px,3.5vw,30px)/1.25 Georgia,serif;color:#1582bc;margin:0 0 8px}.legend{align-items:center}
 </style>
 </head><body><main>
-<section class="play" aria-labelledby="play-title">
-<header><h1 id="play-title">Follow Cedric on Facebook – How to Play!</h1><p class="tagline">12 adventures. 12 mystery locations. One very curious caterpillar!</p><p class="dates">3–18 December 2026</p></header>
-<p>Cedric is exploring the places our school family calls home. Can you work out where he's been?</p>
-<ol class="steps">
-<li><strong><span class="step-number" aria-hidden="true">1</span>Spot Cedric</strong><p>Visit the Tealby School Facebook page at 8am each weekday during the adventure for a new photograph and mystery clue.</p></li>
-<li><strong><span class="step-number" aria-hidden="true">2</span>Solve the mystery</strong><p>Look carefully at the photograph and see if your family can work out where Cedric is. Keep your guesses secret so everyone can enjoy the adventure!</p></li>
-<li><strong><span class="step-number" aria-hidden="true">3</span>Discover the answer</strong><p>Return here at 8am the following morning to discover the answer and watch a new pin appear on our interactive adventure map.</p></li>
-</ol>
-<a class="cta" href="https://www.facebook.com/tealbyschool" target="_blank" rel="noopener noreferrer">Follow us on Facebook ↗</a>
-<p>Follow Cedric's journey throughout December. The final location will be revealed on Saturday 19 December.</p>
-</section>
 <section class="map-section" aria-labelledby="trail-title">
 <header><h2 id="trail-title">Where has Cedric been?</h2><p>Click on the pins below to discover the places Cedric has visited so far. How many do you recognise?</p></header>
 <div class="status" aria-live="polite"><strong id="count">0 of 12 adventures discovered</strong><span id="next">Loading the adventure trail…</span></div>
@@ -32,24 +20,6 @@ main{padding:20px 16px 28px}h2{font:700 clamp(23px,3.5vw,30px)/1.25 Georgia,seri
 <details><summary>See where Cedric has already been</summary><ol id="places"></ol><p id="empty">Come back at 8am on 4 December to discover where Cedric went on his first adventure!</p></details>
 <p class="note">Come back at 8am the morning after each adventure to discover where Cedric has been!</p>
 <noscript>This map needs JavaScript to display. Please enable JavaScript to explore Cedric's adventure trail.</noscript>
-</section>
-<section class="community" aria-labelledby="community-title">
-<h2 id="community-title">Different places. One school family.</h2>
-<p>Celebrating the places our school family calls home.</p>
-</section>
-<section class="admissions" aria-labelledby="join-title">
-<h2 id="join-title">Could your family’s next adventure begin at Tealby?</h2>
-<p class="lead">You don’t have to live in Tealby to apply for a place at our school.</p>
-<p>Our school has one address, but our school family has many. Children travel to Tealby School from neighbouring towns and villages, and we’d love to welcome your family too.</p>
-<!-- School to verify historical admissions statement before publishing. -->
-<p>Over the past five years, we have been able to offer a place to every child who has applied to join us. Future offers are subject to the published admissions arrangements and availability.</p>
-<p>From Forest School and learning beyond the school gates to wraparound care and our 2025 NGA Outstanding Governance Award, there is so much to discover about life at Tealby.</p>
-<p class="motto">Small school. Big adventures.</p>
-<div class="actions">
-<a class="cta" href="https://www.tealby.lincs.sch.uk/" target="_blank" rel="noopener noreferrer">Explore our school ↗</a>
-<a class="cta secondary" href="https://www.tealby.lincs.sch.uk/contact_details/contact_details.html" target="_blank" rel="noopener noreferrer">Arrange a visit ↗</a>
-<a class="cta secondary" href="https://www.tealby.lincs.sch.uk/key_information/admissions/school_admissions.html" target="_blank" rel="noopener noreferrer">Admissions ↗</a>
-</div>
 </section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -80,7 +50,7 @@ function popup(title,description){const box=document.createElement('div');const 
 function fit(){if(!map)return;const bounds=layer.getBounds();bounds.extend(school);if(bounds.getNorthEast().equals(bounds.getSouthWest()))map.setView([53.385,-0.30],11);else map.fitBounds(bounds.pad(.15),{padding:[28,28],maxZoom:13});}
 function update(now=Date.now()){
  const visible=adventures.filter(a=>revealTime(a)<=now);const n=visible.length;const next=adventures.find(a=>revealTime(a)>now);
- el('count').textContent=n+' of '+adventures.length+' adventures discovered';el('bar').style.width=(n/adventures.length*100)+'%';el('next').textContent=next?'Next answer: '+dateLabel(revealTime(next))+' at 8am':'All 12 adventures discovered!';
+ el('count').textContent=n+' of '+adventures.length+' adventures discovered';el('bar').style.width=(n/adventures.length*100)+'%';el('next').textContent=next?'Next adventure answer: '+dateLabel(revealTime(next))+' at 8am':'All 12 adventures discovered!';
  if(n===previous)return;const initial=previous===-1;previous=n;el('places').replaceChildren();el('empty').hidden=n>0;
  if(layer)layer.clearLayers();if(schoolMarker){if(n===adventures.length)schoolMarker.remove();else if(!map.hasLayer(schoolMarker))schoolMarker.addTo(map);}
  visible.forEach((a,i)=>{const li=document.createElement('li');li.textContent=a[1]+' — '+a[4];el('places').append(li);if(layer)L.marker([a[2],a[3]],{icon:icon(String(i+1)),title:a[1],alt:a[1]}).bindPopup(popup('Adventure '+(i+1)+' – '+a[1],a[4])).addTo(layer);});
