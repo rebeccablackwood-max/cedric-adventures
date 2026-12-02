@@ -6,19 +6,15 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 :root{--blue:#33A5E9;--navy:#16324F;--green:#397b50;--pale:#eaf6fc;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--white);color:var(--navy);font:16px/1.5 Arial,sans-serif}main{max-width:1100px;margin:auto;padding:12px}h1{font:700 clamp(24px,4vw,36px)/1.2 Georgia,serif;color:var(--blue);margin:0 0 6px}header{text-align:center}header p{margin:5px 0 12px}.status{background:var(--pale);border-radius:10px;padding:10px 14px;margin:12px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.status strong{font-size:18px}.progress{height:6px;background:#d5e5ec;border-radius:8px;overflow:hidden;margin:0 0 12px}.progress span{display:block;background:var(--green);height:100%;width:0;transition:width .3s}#map{height:clamp(300px,54vh,470px);border:1px solid #c9dbe5;border-radius:12px;background:#eef3f5}.pin{display:flex;align-items:center;justify-content:center;border:2px solid white;border-radius:50%;color:white;background:var(--green);font-weight:bold;font-size:14px;box-shadow:0 2px 5px #0005}.pin.school{background:var(--navy)}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:10px 0}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--green);margin-right:5px}.dot.school{background:var(--navy)}button{background:var(--navy);color:white;border:0;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}details{margin:12px 0}summary{cursor:pointer;font-weight:bold}ol{padding-left:25px}li{margin:5px 0}.note{font-size:13px;color:#435a70}.leaflet-popup-content{font-size:14px}.leaflet-popup-content strong{color:var(--navy)}.error{padding:15px} @media(max-width:480px){main{padding:8px}.status{font-size:14px}}
+*{box-sizing:border-box}body{margin:0;background:var(--white);color:var(--navy);font:16px/1.5 Arial,sans-serif}main{max-width:1100px;margin:auto;padding:12px}#map{height:clamp(300px,54vh,470px);border:1px solid #c9dbe5;border-radius:12px;background:#eef3f5}.pin{display:flex;align-items:center;justify-content:center;border:2px solid white;border-radius:50%;color:white;background:var(--green);font-weight:bold;font-size:14px;box-shadow:0 2px 5px #0005}.pin.school{background:var(--navy)}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:10px 0}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--green);margin-right:5px}.dot.school{background:var(--navy)}button{background:var(--navy);color:white;border:0;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}details{margin:12px 0}summary{cursor:pointer;font-weight:bold}ol{padding-left:25px}li{margin:5px 0}.leaflet-popup-content{font-size:14px}.leaflet-popup-content strong{color:var(--navy)}.error{padding:15px} @media(max-width:480px){main{padding:8px}}
 
-.map-section header{text-align:left}.map-section h2{font:700 clamp(23px,3.5vw,30px)/1.25 Georgia,serif;color:#1582bc;margin:0 0 8px}.legend{align-items:center}
+.legend{align-items:center}
 </style>
 </head><body><main>
-<section class="map-section" aria-labelledby="trail-title">
-<header><h2 id="trail-title">Where has Cedric been?</h2><p>Click on the pins below to discover the places Cedric has visited so far. How many do you recognise?</p></header>
-<div class="status" aria-live="polite"><strong id="count">0 of 12 adventures discovered</strong><span id="next">Loading the adventure trail…</span></div>
-<div class="progress" aria-hidden="true"><span id="bar"></span></div>
+<section class="map-section" aria-label="Cedric’s adventure trail">
 <div id="map" aria-label="Interactive map of places Cedric has visited"></div>
 <div class="legend"><span><i class="dot school"></i>Tealby School</span><span><i class="dot"></i>Cedric's adventures</span><button id="reset" type="button">Show Cedric's journey</button></div>
-<details><summary>See where Cedric has already been</summary><ol id="places"></ol><p id="empty">Come back at 8am on 4 December to discover where Cedric went on his first adventure!</p></details>
-<p class="note">Come back at 8am the morning after each adventure to discover where Cedric has been!</p>
+<details id="journey-list" hidden><summary>See where Cedric has already been</summary><ol id="places"></ol></details>
 <noscript>This map needs JavaScript to display. Please enable JavaScript to explore Cedric's adventure trail.</noscript>
 </section>
 </main>
@@ -49,9 +45,8 @@ function icon(label,schoolPin=false){return L.divIcon({className:'pin'+(schoolPi
 function popup(title,description){const box=document.createElement('div');const strong=document.createElement('strong');strong.textContent=title;box.append(strong,document.createElement('br'),document.createTextNode(description));return box;}
 function fit(){if(!map)return;const bounds=layer.getBounds();bounds.extend(school);if(bounds.getNorthEast().equals(bounds.getSouthWest()))map.setView([53.385,-0.30],11);else map.fitBounds(bounds.pad(.15),{padding:[28,28],maxZoom:13});}
 function update(now=Date.now()){
- const visible=adventures.filter(a=>revealTime(a)<=now);const n=visible.length;const next=adventures.find(a=>revealTime(a)>now);
- el('count').textContent=n+' of '+adventures.length+' adventures discovered';el('bar').style.width=(n/adventures.length*100)+'%';el('next').textContent=next?'Next adventure answer: '+dateLabel(revealTime(next))+' at 8am':'All 12 adventures discovered!';
- if(n===previous)return;const initial=previous===-1;previous=n;el('places').replaceChildren();el('empty').hidden=n>0;
+ const visible=adventures.filter(a=>revealTime(a)<=now);const n=visible.length;
+ if(n===previous)return;const initial=previous===-1;previous=n;el('places').replaceChildren();el('journey-list').hidden=n===0;
  if(layer)layer.clearLayers();if(schoolMarker){if(n===adventures.length)schoolMarker.remove();else if(!map.hasLayer(schoolMarker))schoolMarker.addTo(map);}
  visible.forEach((a,i)=>{const li=document.createElement('li');li.textContent=a[1]+' — '+a[4];el('places').append(li);if(layer)L.marker([a[2],a[3]],{icon:icon(String(i+1)),title:a[1],alt:a[1]}).bindPopup(popup('Adventure '+(i+1)+' – '+a[1],a[4])).addTo(layer);});
  if(initial)fit();
@@ -60,6 +55,6 @@ if(typeof L!=='undefined'){
  map=L.map('map',{scrollWheelZoom:false}).setView([53.385,-0.30],11);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
  layer=L.featureGroup().addTo(map);schoolMarker=L.marker(school,{icon:icon('S',true),title:'Tealby School',alt:'Tealby School'}).bindPopup(popup('Tealby School','The home of Cedric.')).addTo(map);el('reset').addEventListener('click',fit);
-}else{el('map').textContent='The interactive map could not load. You can still see where Cedric has already been in the list below.';el('reset').hidden=true;}
+}else{el('map').textContent='The interactive map could not load. Please try refreshing the page.';el('reset').hidden=true;}
 update();setInterval(update,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
 </script></body></html>
