@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cedric's Christmas Adventure Trail</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--blue:#33A5E9;--navy:#16324F;--green:#397b50;--pale:#eaf6fc;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--white);color:var(--navy);font:16px/1.5 Arial,sans-serif}main{max-width:1100px;margin:auto;padding:12px}h1{font:700 clamp(24px,4vw,36px)/1.2 Georgia,serif;color:var(--blue);margin:0 0 6px}header{text-align:center}header p{margin:5px 0 12px}.status{background:var(--pale);border-radius:10px;padding:10px 14px;margin:12px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.status strong{font-size:18px}.progress{height:6px;background:#d5e5ec;border-radius:8px;overflow:hidden;margin:0 0 12px}.progress span{display:block;background:var(--green);height:100%;width:0;transition:width .3s}#map{height:clamp(300px,54vh,470px);border:1px solid #c9dbe5;border-radius:12px;background:#eef3f5}.pin{display:flex;align-items:center;justify-content:center;border:2px solid white;border-radius:50%;color:white;background:var(--green);font-weight:bold;font-size:14px;box-shadow:0 2px 5px #0005}.pin.school{background:var(--navy)}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:10px 0}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--green);margin-right:5px}.dot.school{background:var(--navy)}button{background:var(--navy);color:white;border:0;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}details{margin:12px 0}summary{cursor:pointer;font-weight:bold}ol{padding-left:25px}li{margin:5px 0}.note{font-size:13px;color:#435a70}.leaflet-popup-content{font-size:14px}.leaflet-popup-content strong{color:var(--navy)}.error{padding:15px} @media(max-width:480px){main{padding:8px}.status{font-size:14px}}
+</style>
+</head><body><main>
+<header><h1>Where has Cedric been?</h1><p>Celebrating the places our school family calls home.</p></header>
+<div class="status" aria-live="polite"><strong id="count">0 of 12 adventures revealed</strong><span id="next">Loading the adventure trail…</span></div>
+<div class="progress" aria-hidden="true"><span id="bar"></span></div>
+<div id="map" aria-label="Interactive map of Cedric's revealed adventures"></div>
+<div class="legend"><span><i class="dot school"></i>Tealby School</span><span><i class="dot"></i>Revealed adventure</span><button id="reset" type="button">Show all revealed places</button></div>
+<details><summary>View revealed locations as a list</summary><ol id="places"></ol><p id="empty">Cedric's first adventure will be revealed on 4 December.</p></details>
+<p class="note">Different places. One school family. New locations appear at 8am on reveal days.</p>
+<noscript>This map needs JavaScript to display. Please enable JavaScript to explore Cedric's adventure trail.</noscript>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+// EDIT LOCATIONS HERE. Dates are reveal dates, not photograph dates. December UK time = UTC.
+// All coordinates are provisional until checked against your photographs.
+const adventures = [
+ ['2026-12-04','Market Rasen Library',53.384367,-0.340823,'A world of stories and adventures.'],
+ ['2026-12-05',"St Julian’s Church, Benniworth",53.319220,-0.185890,'A peaceful village discovery.'],
+ ['2026-12-08','Green Life Pantry, Market Rasen',53.387400,-0.336400,'Exploring a local independent business.'],
+ ['2026-12-09',"Ramblers’ Church, Walesby",53.416100,-0.288800,'A little adventure in the Lincolnshire Wolds.'],
+ ['2026-12-10','Blacksmiths Arms, Rothwell',53.480490,-0.267530,'A place for the community to come together.'],
+ ['2026-12-11','Binbrook Market Place',53.428200,-0.180500,'Exploring the village centre.'],
+ ['2026-12-12','Wragby',53.286870,-0.302820,'A visit to another local community.'],
+ ['2026-12-15','Market Rasen Festival Hall',53.388760,-0.338980,'A place for celebrations and performances.'],
+ ['2026-12-16','Osgodby Park',53.416850,-0.379781,'A little time to play outdoors.'],
+ ['2026-12-17','Rand Farm Nursery',53.289380,-0.344690,'Where little adventures begin.'],
+ ['2026-12-18','Ludford War Memorial',53.386184,-0.196291,'A moment to remember and reflect.'],
+ ['2026-12-19','Tealby School',53.401190,-0.260990,'Back where the next adventure begins.']
+];
+const school=[53.401190,-0.260990];
+const revealTime=a=>Date.parse(a[0]+'T08:00:00Z');
+const dateLabel=t=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',timeZone:'Europe/London'}).format(t);
+let map, layer, schoolMarker, previous=-1;
+const el=id=>document.getElementById(id);
+function icon(label,schoolPin=false){return L.divIcon({className:'pin'+(schoolPin?' school':''),html:label,iconSize:[32,32],iconAnchor:[16,16],popupAnchor:[0,-18]});}
+function popup(title,description){const box=document.createElement('div');const strong=document.createElement('strong');strong.textContent=title;box.append(strong,document.createElement('br'),document.createTextNode(description));return box;}
+function fit(){if(!map)return;const bounds=layer.getBounds();bounds.extend(school);if(bounds.getNorthEast().equals(bounds.getSouthWest()))map.setView([53.385,-0.30],11);else map.fitBounds(bounds.pad(.15),{padding:[28,28],maxZoom:13});}
+function update(now=Date.now()){
+ const visible=adventures.filter(a=>revealTime(a)<=now);const n=visible.length;const next=adventures.find(a=>revealTime(a)>now);
+ el('count').textContent=n+' of '+adventures.length+' adventures revealed';el('bar').style.width=(n/adventures.length*100)+'%';el('next').textContent=next?'Next reveal: '+dateLabel(revealTime(next))+' at 8am':'All adventures revealed!';
+ if(n===previous)return;const initial=previous===-1;previous=n;el('places').replaceChildren();el('empty').hidden=n>0;
+ if(layer)layer.clearLayers();if(schoolMarker){if(n===adventures.length)schoolMarker.remove();else if(!map.hasLayer(schoolMarker))schoolMarker.addTo(map);}
+ visible.forEach((a,i)=>{const li=document.createElement('li');li.textContent=a[1]+' — '+a[4];el('places').append(li);if(layer)L.marker([a[2],a[3]],{icon:icon(String(i+1)),title:a[1],alt:a[1]}).bindPopup(popup('Adventure '+(i+1)+' – '+a[1],a[4])).addTo(layer);});
+ if(initial)fit();
+}
+if(typeof L!=='undefined'){
+ map=L.map('map',{scrollWheelZoom:false}).setView([53.385,-0.30],11);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+ layer=L.featureGroup().addTo(map);schoolMarker=L.marker(school,{icon:icon('S',true),title:'Tealby School',alt:'Tealby School'}).bindPopup(popup('Tealby School','The home of Cedric.')).addTo(map);el('reset').addEventListener('click',fit);
+}else{el('map').textContent='The interactive map could not load. Please use the list of revealed locations below.';el('reset').hidden=true;}
+update();setInterval(update,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
+</script></body></html>
