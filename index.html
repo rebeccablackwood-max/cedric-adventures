@@ -10,11 +10,17 @@
 
 .legend{align-items:center}
 #journey-list{margin:18px 0 8px}#journey-heading{font-size:20px;margin:0 0 8px}#empty-list{font-size:14px;margin:8px 0}#places{list-style:none;padding:0;margin:0}#places li{display:flex;align-items:center;gap:12px;padding:10px 0;margin:0;border-bottom:1px solid #dce6ed}#places .number{flex:0 0 30px;height:30px;border-radius:50%;background:var(--green);color:white;display:grid;place-items:center;font-weight:bold}#places .visit-date{display:block;font-size:13px;color:#526579}#places .place-link{background:none;color:var(--navy);padding:0;text-align:left;font-weight:bold;border-radius:2px}#places .place-link:hover{text-decoration:underline}
+
+.pin.guess,.dot.guess{background:#b96908}.guess-panel{margin:12px 0;padding:12px;border:1px solid #dce6ed;border-radius:9px}.guess-panel p{margin:6px 0;font-size:14px}.guess-actions{display:flex;gap:8px;flex-wrap:wrap}.guess-actions button[aria-pressed="true"]{background:#b96908}.guess-actions button:disabled{opacity:.5;cursor:default}.guess-result{font-size:13px;color:#526579;display:block}.guess-mode{cursor:crosshair!important}.guess-panel button.secondary{background:#fff;color:var(--navy);border:1px solid #9aafbe}
 </style>
 </head><body><main>
 <section class="map-section" aria-label="Cedric’s adventure trail">
 <div id="map" aria-label="Interactive map of places Cedric has visited"></div>
-<div class="legend"><span><i class="dot school"></i>Tealby School</span><span><i class="dot"></i>Cedric's adventures</span><button id="reset" type="button">Show Cedric's journey</button></div>
+<div class="legend"><span><i class="dot school"></i>Tealby School</span><span><i class="dot"></i>Cedric's adventures</span><span><i class="dot guess"></i>Your guess</span><button id="reset" type="button">Show Cedric's journey</button></div>
+<section class="guess-panel" id="guess-panel" aria-label="Your private guess" hidden>
+<div class="guess-actions"><button id="guess-start" type="button" aria-pressed="false">Place your guess</button><button id="guess-clear" class="secondary" type="button" hidden>Remove guess</button></div>
+<p id="guess-status" role="status" aria-live="polite"></p><p id="guess-privacy">Your guess is private. Come back using the same browser and device to see how close you were.</p>
+</section>
 <details id="journey-list" hidden><summary>See if you guessed correctly!</summary><ol id="places" aria-live="polite"></ol></details>
 <noscript>This map needs JavaScript to display. Please enable JavaScript to explore Cedric's adventure trail.</noscript>
 </section>
@@ -41,6 +47,28 @@ const school=[53.401190,-0.260990];
 const revealTime=a=>Date.parse(a[0]+'T08:00:00Z');
 const dateLabel=t=>new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/London'}).format(t);
 let map, layer, schoolMarker, previous=-1;
+const storageKey='tealby-cedric-guesses-2026';
+let guesses={}, persistent=true, active=-1, placing=false, guessMarker;
+try {const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');if(saved && typeof saved==='object') guesses=saved;}catch(e){persistent=false;}
+function validGuess(i){const g=guesses[i];return Array.isArray(g)&&g.length===2&&g.every(Number.isFinite)&&Math.abs(g[0])<=90&&Math.abs(g[1])<=180?g:null;}
+function saveGuesses(){try{localStorage.setItem(storageKey,JSON.stringify(guesses));}catch(e){persistent=false;} }
+function activeAdventure(now){return adventures.findIndex(a=>now>=revealTime(a)-86400000 && now<revealTime(a));}
+function distanceLabel(i){const g=validGuess(i),a=adventures[i];if(!g||!a[1]||!map)return '';const m=map.distance(g,[a[2],a[3]]);return m<100?'Your guess was within 100 metres of Cedric’s map pin!':m<1000?'Your guess was about '+Math.round(m/100)*100+' metres away.':'Your guess was about '+(m/1000).toFixed(1)+' km away (straight-line distance).';}
+function setPlacing(on){placing=on;el('guess-start').setAttribute('aria-pressed',String(on));el('map').classList.toggle('guess-mode',on);}
+function refreshGuess(now=Date.now()){
+ if(!map)return;const next=activeAdventure(now);if(next!==active){active=next;setPlacing(false);}
+ if(guessMarker){guessMarker.remove();guessMarker=null;}
+ const g=validGuess(active);const latest=adventures.reduce((last,a,i)=>a[1]&&revealTime(a)<=now&&validGuess(i)?i:last,-1);
+ const shown=g?active:latest;
+ if(shown>=0){guessMarker=L.marker(validGuess(shown),{icon:L.divIcon({className:'pin guess',html:'?',iconSize:[32,32],iconAnchor:[16,16]}),title:'Your private guess for Adventure '+(shown+1),alt:'Your private guess',zIndexOffset:500}).bindPopup('Your guess for Adventure '+(shown+1)).addTo(map);}
+ el('guess-panel').hidden=false;el('guess-start').disabled=active<0;el('guess-clear').hidden=!g;
+ el('guess-start').textContent=placing?'Cancel placing guess':g?'Move your guess':'Place your guess';
+ let status=active<0?'There is no new mystery location to guess right now.':placing?'Tap the map where you think Cedric is.':g?'Adventure '+(active+1)+': your guess is saved. You can move it until the reveal.':'Adventure '+(active+1)+': where do you think Cedric is today?';
+ if(latest>=0)status+=' '+distanceLabel(latest);
+ el('guess-status').textContent=status;
+ el('guess-privacy').textContent=persistent?'Your guess is private. Come back using the same browser and device to see how close you were.':'Your browser is blocking local storage. Your guess will only last while this page stays open.';
+}
+
 const el=id=>document.getElementById(id);
 function icon(label,schoolPin=false){return L.divIcon({className:'pin'+(schoolPin?' school':''),html:label,iconSize:[32,32],iconAnchor:[16,16],popupAnchor:[0,-18]});}
 function popup(title,description){const box=document.createElement('div');const strong=document.createElement('strong');strong.textContent=title;box.append(strong,document.createElement('br'),document.createTextNode(description));return box;}
@@ -49,13 +77,16 @@ function update(now=Date.now()){
  const visible=adventures.filter(a=>a[1] && revealTime(a)<=now);const n=visible.length;
  if(n===previous)return;const initial=previous===-1;previous=n;el('places').replaceChildren();el('journey-list').hidden=n===0;
  if(layer)layer.clearLayers();if(schoolMarker){if(visible.includes(adventures[adventures.length-1]))schoolMarker.remove();else if(!map.hasLayer(schoolMarker))schoolMarker.addTo(map);}
- visible.forEach(a=>{const i=adventures.indexOf(a);const li=document.createElement('li');const num=document.createElement('span');num.className='number';num.textContent=i+1;const info=document.createElement('div');const name=document.createElement(layer?'button':'strong');name.className='place-link';name.textContent=a[1];const date=document.createElement('span');date.className='visit-date';date.textContent=dateLabel(new Date(revealTime(a)-86400000));info.append(name,date);li.append(num,info);el('places').append(li);if(layer){const marker=L.marker([a[2],a[3]],{icon:icon(String(i+1)),title:a[1],alt:a[1]}).bindPopup(popup('Adventure '+(i+1)+' – '+a[1],a[4])).addTo(layer);name.type='button';name.addEventListener('click',()=>{map.setView(marker.getLatLng(),Math.max(map.getZoom(),13));marker.openPopup();el('map').scrollIntoView({block:'nearest',behavior:'smooth'});});}});
+ visible.forEach(a=>{const i=adventures.indexOf(a);const li=document.createElement('li');const num=document.createElement('span');num.className='number';num.textContent=i+1;const info=document.createElement('div');const name=document.createElement(layer?'button':'strong');name.className='place-link';name.textContent=a[1];const date=document.createElement('span');date.className='visit-date';date.textContent=dateLabel(new Date(revealTime(a)-86400000));info.append(name,date);const result=distanceLabel(i);if(result){const r=document.createElement('span');r.className='guess-result';r.textContent=result;info.append(r);}li.append(num,info);el('places').append(li);if(layer){const marker=L.marker([a[2],a[3]],{icon:icon(String(i+1)),title:a[1],alt:a[1]}).bindPopup(popup('Adventure '+(i+1)+' – '+a[1],a[4])).addTo(layer);name.type='button';name.addEventListener('click',()=>{map.setView(marker.getLatLng(),Math.max(map.getZoom(),13));marker.openPopup();el('map').scrollIntoView({block:'nearest',behavior:'smooth'});});}});
  if(initial)fit();
 }
 if(typeof L!=='undefined'){
  map=L.map('map',{scrollWheelZoom:false}).setView([53.385,-0.30],11);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
  layer=L.featureGroup().addTo(map);schoolMarker=L.marker(school,{icon:icon('S',true),title:'Tealby School',alt:'Tealby School'}).bindPopup(popup('Tealby School','The home of Cedric.')).addTo(map);el('reset').addEventListener('click',fit);
+ el('guess-start').addEventListener('click',()=>{if(activeAdventure(Date.now())<0)return;setPlacing(!placing);refreshGuess();});
+ el('guess-clear').addEventListener('click',()=>{if(activeAdventure(Date.now())!==active||active<0)return;delete guesses[active];saveGuesses();setPlacing(false);refreshGuess();});
+ map.on('click',e=>{if(!placing)return;const i=activeAdventure(Date.now());if(i<0||i!==active){refreshGuess();return;}guesses[i]=[e.latlng.lat,e.latlng.lng];saveGuesses();setPlacing(false);refreshGuess();});
 }else{el('map').textContent='The interactive map could not load. Please try refreshing the page.';el('reset').hidden=true;}
-update();setInterval(update,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
+function tick(){update();refreshGuess();}tick();setInterval(()=>{const before=active;update();if(activeAdventure(Date.now())!==before)refreshGuess();},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
 </script></body></html>
