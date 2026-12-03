@@ -25,13 +25,13 @@
 const adventures = [
  ['2026-12-04','Market Rasen Library',53.384367,-0.340823,'A world of stories and adventures.'],
  ['2026-12-05','Stitch Witch, Queen Street, Market Rasen',53.387375,-0.336448,'A little crafty magic at an independent local shop.'],
- ['2026-12-08','Green Life Pantry, Market Rasen',53.387400,-0.336400,'Exploring a local independent business.'],
+ ['2026-12-08','Rand Farm Park',53.2891,-0.3444,'A smiley goat, some mysterious dragons and a lovely connection to Tealby School.'],
  ['2026-12-09',"Ramblers’ Church, Walesby",53.416100,-0.288800,'A little adventure in the Lincolnshire Wolds.'],
- ['2026-12-10','Blacksmiths Arms, Rothwell',53.480490,-0.267530,'A place for the community to come together.'],
- ['2026-12-11','Binbrook Market Place',53.428200,-0.180500,'Exploring the village centre.'],
- ['2026-12-12','Wragby',53.286870,-0.302820,'A visit to another local community.'],
+ ['2026-12-10','King Edward VI Grammar School, Louth',53.3641,-0.00955,'Discovering where some of Cedric’s old Tealby friends continue their adventures.'],
+ ['2026-12-11','Osgodby Park',53.416850,-0.379781,'Putting courage and determination into practice on the zip wire.'],
+ ['2026-12-12','Tesco, Market Rasen',53.384105,-0.334909,'Christmas shopping in a town that many of our school friends call home.'],
  ['2026-12-15','Market Rasen Festival Hall',53.388760,-0.338980,'A place for celebrations and performances.'],
- ['2026-12-16','Osgodby Park',53.416850,-0.379781,'A little time to play outdoors.'],
+ ['2026-12-16',null,null,null,''], // Adventure 9: replacement location to be confirmed,
  ['2026-12-17','Rand Farm Nursery',53.289380,-0.344690,'Where little adventures begin.'],
  ['2026-12-18','Ludford War Memorial',53.386184,-0.196291,'A moment to remember and reflect.'],
  ['2026-12-19','Tealby School',53.401190,-0.260990,'Back where the next adventure begins.']
@@ -45,10 +45,10 @@ function icon(label,schoolPin=false){return L.divIcon({className:'pin'+(schoolPi
 function popup(title,description){const box=document.createElement('div');const strong=document.createElement('strong');strong.textContent=title;box.append(strong,document.createElement('br'),document.createTextNode(description));return box;}
 function fit(){if(!map)return;const bounds=layer.getBounds();bounds.extend(school);if(bounds.getNorthEast().equals(bounds.getSouthWest()))map.setView([53.385,-0.30],11);else map.fitBounds(bounds.pad(.15),{padding:[28,28],maxZoom:13});}
 function update(now=Date.now()){
- const visible=adventures.filter(a=>revealTime(a)<=now);const n=visible.length;
+ const visible=adventures.filter(a=>a[1] && revealTime(a)<=now);const n=visible.length;
  if(n===previous)return;const initial=previous===-1;previous=n;el('places').replaceChildren();el('journey-list').hidden=n===0;
- if(layer)layer.clearLayers();if(schoolMarker){if(n===adventures.length)schoolMarker.remove();else if(!map.hasLayer(schoolMarker))schoolMarker.addTo(map);}
- visible.forEach((a,i)=>{const li=document.createElement('li');li.textContent=a[1]+' — '+a[4];el('places').append(li);if(layer)L.marker([a[2],a[3]],{icon:icon(String(i+1)),title:a[1],alt:a[1]}).bindPopup(popup('Adventure '+(i+1)+' – '+a[1],a[4])).addTo(layer);});
+ if(layer)layer.clearLayers();if(schoolMarker){if(visible.includes(adventures[adventures.length-1]))schoolMarker.remove();else if(!map.hasLayer(schoolMarker))schoolMarker.addTo(map);}
+ visible.forEach(a=>{const i=adventures.indexOf(a);const li=document.createElement('li');li.value=i+1;li.textContent=a[1]+' — '+a[4];el('places').append(li);if(layer)L.marker([a[2],a[3]],{icon:icon(String(i+1)),title:a[1],alt:a[1]}).bindPopup(popup('Adventure '+(i+1)+' – '+a[1],a[4])).addTo(layer);});
  if(initial)fit();
 }
 if(typeof L!=='undefined'){
