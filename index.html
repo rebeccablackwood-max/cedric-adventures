@@ -31,20 +31,22 @@
 // All coordinates are provisional until checked against your photographs.
 const adventures = [
  ['2026-12-04','Market Rasen Library',53.384367,-0.340823,'A world of stories and adventures.'],
- ['2026-12-05','Stitch Witch, Queen Street, Market Rasen',53.387375,-0.336448,'A little crafty magic at an independent local shop.'],
+ ['2026-12-07','Stitch Witch, Queen Street, Market Rasen',53.387375,-0.336448,'A little crafty magic at an independent local shop.'],
  ['2026-12-08','Rand Farm Park',53.2891,-0.3444,'A smiley goat, some mysterious dragons and a lovely connection to Tealby School.'],
  ['2026-12-09',"Ramblers’ Church, Walesby",53.416100,-0.288800,'A little adventure in the Lincolnshire Wolds.'],
  ['2026-12-10','King Edward VI Grammar School, Louth',53.3641,-0.00955,'Discovering where some of Cedric’s old Tealby friends continue their adventures.'],
  ['2026-12-11','Osgodby Park',53.416850,-0.379781,'Putting courage and determination into practice on the zip wire.'],
- ['2026-12-12','Tesco, Market Rasen',53.384105,-0.334909,'Christmas shopping in a town that many of our school friends call home.'],
+ ['2026-12-14','Tesco, Market Rasen',53.384105,-0.334909,'Christmas shopping in a town that many of our school friends call home.'],
  ['2026-12-15','Aldi, Market Rasen',53.39236,-0.34418,'Cedric discovers his chocolate cousins.'],
  ['2026-12-16',null,null,null,''], // Adventure 9: replacement location to be confirmed,
  ['2026-12-17',null,null,null,''],
  ['2026-12-18','Ludford War Memorial',53.386184,-0.196291,'A moment to remember and reflect.'],
- ['2026-12-19','Tealby School',53.401190,-0.260990,'Back where the next adventure begins.']
+ ['2026-12-21','Tealby School',53.401190,-0.260990,'Back where the next adventure begins.']
 ];
 const school=[53.401190,-0.260990];
 const revealTime=a=>Date.parse(a[0]+'T08:00:00Z');
+// Monday reveals belong to the previous Friday; other reveals to the previous day.
+const visitTime=a=>{const t=revealTime(a);return t-(new Date(t).getUTCDay()===1?3:1)*86400000;};
 const dateLabel=t=>new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/London'}).format(t);
 let map, layer, schoolMarker, previous=-1;
 const storageKey='tealby-cedric-guesses-2026';
@@ -52,7 +54,7 @@ let guesses={}, persistent=true, active=-1, placing=false, guessMarker;
 try {const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');if(saved && typeof saved==='object') guesses=saved;}catch(e){persistent=false;}
 function validGuess(i){const g=guesses[i];return Array.isArray(g)&&g.length===2&&g.every(Number.isFinite)&&Math.abs(g[0])<=90&&Math.abs(g[1])<=180?g:null;}
 function saveGuesses(){try{localStorage.setItem(storageKey,JSON.stringify(guesses));}catch(e){persistent=false;} }
-function activeAdventure(now){return adventures.findIndex(a=>now>=revealTime(a)-86400000 && now<revealTime(a));}
+function activeAdventure(now){return adventures.findIndex(a=>now>=visitTime(a) && now<revealTime(a));}
 function distanceLabel(i){const g=validGuess(i),a=adventures[i];if(!g||!a[1]||!map)return '';const m=map.distance(g,[a[2],a[3]]);return m<100?'Your guess was within 100 metres of Cedric’s map pin!':m<1000?'Your guess was about '+Math.round(m/100)*100+' metres away.':'Your guess was about '+(m/1000).toFixed(1)+' km away (straight-line distance).';}
 function setPlacing(on){placing=on;el('guess-start').setAttribute('aria-pressed',String(on));el('map').classList.toggle('guess-mode',on);}
 function refreshGuess(now=Date.now()){
@@ -77,7 +79,7 @@ function update(now=Date.now()){
  const visible=adventures.filter(a=>a[1] && revealTime(a)<=now);const n=visible.length;
  if(n===previous)return;const initial=previous===-1;previous=n;el('places').replaceChildren();el('journey-list').hidden=n===0;
  if(layer)layer.clearLayers();if(schoolMarker){if(visible.includes(adventures[adventures.length-1]))schoolMarker.remove();else if(!map.hasLayer(schoolMarker))schoolMarker.addTo(map);}
- visible.forEach(a=>{const i=adventures.indexOf(a);const li=document.createElement('li');const num=document.createElement('span');num.className='number';num.textContent=i+1;const info=document.createElement('div');const name=document.createElement(layer?'button':'strong');name.className='place-link';name.textContent=a[1];const date=document.createElement('span');date.className='visit-date';date.textContent=dateLabel(new Date(revealTime(a)-86400000));info.append(name,date);const result=distanceLabel(i);if(result){const r=document.createElement('span');r.className='guess-result';r.textContent=result;info.append(r);}li.append(num,info);el('places').append(li);if(layer){const marker=L.marker([a[2],a[3]],{icon:icon(String(i+1)),title:a[1],alt:a[1]}).bindPopup(popup('Adventure '+(i+1)+' – '+a[1],a[4])).addTo(layer);name.type='button';name.addEventListener('click',()=>{map.setView(marker.getLatLng(),Math.max(map.getZoom(),13));marker.openPopup();el('map').scrollIntoView({block:'nearest',behavior:'smooth'});});}});
+ visible.forEach(a=>{const i=adventures.indexOf(a);const li=document.createElement('li');const num=document.createElement('span');num.className='number';num.textContent=i+1;const info=document.createElement('div');const name=document.createElement(layer?'button':'strong');name.className='place-link';name.textContent=a[1];const date=document.createElement('span');date.className='visit-date';date.textContent=dateLabel(new Date(visitTime(a)));info.append(name,date);const result=distanceLabel(i);if(result){const r=document.createElement('span');r.className='guess-result';r.textContent=result;info.append(r);}li.append(num,info);el('places').append(li);if(layer){const marker=L.marker([a[2],a[3]],{icon:icon(String(i+1)),title:a[1],alt:a[1]}).bindPopup(popup('Adventure '+(i+1)+' – '+a[1],a[4])).addTo(layer);name.type='button';name.addEventListener('click',()=>{map.setView(marker.getLatLng(),Math.max(map.getZoom(),13));marker.openPopup();el('map').scrollIntoView({block:'nearest',behavior:'smooth'});});}});
  if(initial)fit();
 }
 if(typeof L!=='undefined'){
