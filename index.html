@@ -36,12 +36,12 @@ const adventures = [
  ['2026-12-09',"Ramblers’ Church, Walesby",53.416100,-0.288800,'A little adventure in the Lincolnshire Wolds.'],
  ['2026-12-10','King Edward VI Grammar School, Louth',53.3641,-0.00955,'Discovering where some of Cedric’s old Tealby friends continue their adventures.'],
  ['2026-12-11','Osgodby Park',53.416850,-0.379781,'Putting courage and determination into practice on the zip wire.'],
- ['2026-12-14','Aldi, Market Rasen',53.39236,-0.34418,'Cedric discovers his chocolate cousins.'],
- ['2026-12-15','Green Life Pantry, Market Rasen',53.387400,-0.336400,'Exploring a local independent business.'],
- ['2026-12-16',null,null,null,''], // Adventure 9: replacement location to be confirmed,
- ['2026-12-17',null,null,null,''],
- ['2026-12-18','Ludford War Memorial',53.386184,-0.196291,'A moment to remember and reflect.'],
- ['2026-12-21','Tealby School',53.401190,-0.260990,'Back where the next adventure begins.']
+ ['2026-12-12','Aldi, Market Rasen',53.39236,-0.34418,'Cedric meets some chocolate caterpillars and is rather relieved to be made of wool!'],
+ ['2026-12-15','Caistor Yarborough Academy',53.4977,-0.31042,'Discovering another school where some of his old friends continue their adventures.'],
+ ['2026-12-16','Green Life Pantry, Market Rasen',53.387400,-0.336400,'A little Christmas shopping and discovering ways to look after our planet.'],
+ ['2026-12-17','Market Rasen Railway Station',53.38401,-0.33685,'Dreaming of adventures further afield without tiring out his little legs.'],
+ ['2026-12-18','Tealby Village Hall',53.401465,-0.259710,'Celebrating a special place where our village community comes together.'],
+ ['2026-12-19','Tealby School',53.401190,-0.260990,'Home again, where all our journeys come together and the next adventure begins.']
 ];
 const school=[53.401190,-0.260990];
 const revealTime=a=>Date.parse(a[0]+'T08:00:00Z');
@@ -79,7 +79,7 @@ function update(now=Date.now()){
  const visible=adventures.filter(a=>a[1] && revealTime(a)<=now);const n=visible.length;
  if(n===previous)return;const initial=previous===-1;previous=n;el('places').replaceChildren();el('journey-list').hidden=n===0;
  if(layer)layer.clearLayers();if(schoolMarker){if(visible.includes(adventures[adventures.length-1]))schoolMarker.remove();else if(!map.hasLayer(schoolMarker))schoolMarker.addTo(map);}
- visible.forEach(a=>{const i=adventures.indexOf(a);const li=document.createElement('li');const num=document.createElement('span');num.className='number';num.textContent=i+1;const info=document.createElement('div');const name=document.createElement(layer?'button':'strong');name.className='place-link';name.textContent=a[1];const date=document.createElement('span');date.className='visit-date';date.textContent=dateLabel(new Date(visitTime(a)));info.append(name,date);const result=distanceLabel(i);if(result){const r=document.createElement('span');r.className='guess-result';r.textContent=result;info.append(r);}li.append(num,info);el('places').append(li);if(layer){const marker=L.marker([a[2],a[3]],{icon:icon(String(i+1)),title:a[1],alt:a[1]}).bindPopup(popup('Adventure '+(i+1)+' – '+a[1],a[4])).addTo(layer);name.type='button';name.addEventListener('click',()=>{map.setView(marker.getLatLng(),Math.max(map.getZoom(),13));marker.openPopup();el('map').scrollIntoView({block:'nearest',behavior:'smooth'});});}});
+ visible.forEach(a=>{const i=adventures.indexOf(a);const li=document.createElement('li');const num=document.createElement('span');num.className='number';num.textContent=i+1;const info=document.createElement('div');const name=document.createElement(layer?'button':'strong');name.className='place-link';name.textContent=a[1];const date=document.createElement('span');date.className='visit-date';date.textContent=dateLabel(new Date(visitTime(a)));info.append(name,date);const result=distanceLabel(i);if(result){const r=document.createElement('span');r.className='guess-result';r.textContent=result;info.append(r);}li.append(num,info);el('places').append(li);if(layer){const marker=L.marker([a[2],a[3]],{icon:icon(String(i+1),i===adventures.length-1),title:a[1],alt:a[1]}).bindPopup(popup('Adventure '+(i+1)+' – '+a[1],a[4])).addTo(layer);name.type='button';name.addEventListener('click',()=>{map.setView(marker.getLatLng(),Math.max(map.getZoom(),13));marker.openPopup();el('map').scrollIntoView({block:'nearest',behavior:'smooth'});});}});
  if(initial)fit();
 }
 if(typeof L!=='undefined'){
